@@ -1,0 +1,4 @@
+window.__SUPABASE_CONFIG__ = {
+  SUPABASE_URL: "https://lqqzhhekijovffucnstf.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxxcXpoaGVraWpvdmZmdWNuc3RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5OTQwOTgsImV4cCI6MjA5NjU3MDA5OH0.2TdlGgXHj3zYKmhLMwmU0rMYPQ_EsnPnone4iN6M_JI",
+};

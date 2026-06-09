@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loan Management System</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div>
+          <strong>LendOS</strong>
+          <span>Secure credit operations</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">01</span>Dashboard</button>
+        <button class="nav-link" data-view="loans"><span class="nav-icon">02</span>Loans</button>
+        <button class="nav-link" data-view="borrowers"><span class="nav-icon">03</span>KYC</button>
+        <button class="nav-link" data-view="reports"><span class="nav-icon">04</span>Reports</button>
+      </nav>
+
+      <div class="security-card">
+        <span>Bank-grade workspace</span>
+        <strong>Encrypted Supabase backend</strong>
+        <p>Public internal mode. Keep this deployment inside your trusted network.</p>
+      </div>
+
+      <div class="connection-box">
+        <span class="status-dot" id="connectionDot"></span>
+        <span id="connectionText">Checking Supabase</span>
+      </div>
+    </aside>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="page-copy">
+          <span class="eyebrow">Lending command center</span>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle">Portfolio overview and collection status.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">DM</button>
+          <button class="primary" type="button" data-view-jump="loans">New loan</button>
+        </div>
+      </header>
+
+      <section class="notice" id="configNotice" hidden>
+        Add your Supabase credentials in <code>config.js</code> before running live operations.
+      </section>
+
+      <section class="view active" id="dashboardView">
+        <div class="hero-panel">
+          <div>
+            <span class="eyebrow">Portfolio health</span>
+            <h2>Capital, revenue, and risk in one trusted view.</h2>
+            <p>Monitor principal exposure, fee revenue, repayment activity, and overdue risk with executive-grade clarity.</p>
+          </div>
+          <div class="trust-strip">
+            <span>99.9% ready</span>
+            <strong id="portfolioHealth">Stable</strong>
+            <small>Based on current overdue ratio</small>
+          </div>
+        </div>
+
+        <div class="summary-grid" id="dashboardCards"></div>
+
+        <div class="dashboard-grid">
+          <section class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Portfolio analytics</h2>
+                <p>Principal, interest, payments, pending, and overdue mix.</p>
+              </div>
+            </div>
+            <canvas id="portfolioChart" height="180" aria-label="Portfolio analytics chart"></canvas>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Upcoming due payments</h2>
+                <p>Prioritize collection follow-ups.</p>
+              </div>
+            </div>
+            <div class="timeline" id="upcomingDueList"></div>
+          </section>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Recent activity</h2>
+                <p>Latest lending movement across the portfolio.</p>
+              </div>
+            </div>
+            <div class="timeline" id="activityTimeline"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Quick actions</h2>
+                <p>Fast paths for daily loan operations.</p>
+              </div>
+            </div>
+            <div class="quick-actions">
+              <button type="button" data-view-jump="loans">Create loan</button>
+              <button type="button" data-view-jump="borrowers">Onboard borrower</button>
+              <button type="button" data-view-jump="reports">Review reports</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Recent loans</h2>
+              <p>Latest lending activity and payment state.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Borrower</th>
+                  <th>Loan date</th>
+                  <th>Due date</th>
+                  <th>Status</th>
+                  <th class="num">Payable</th>
+                  <th class="num">Outstanding</th>
+                </tr>
+              </thead>
+              <tbody id="recentLoansBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="loansView">
+        <div class="split-grid">
+          <section class="panel form-panel">
+            <div class="panel-header">
+              <div>
+                <span class="eyebrow">Credit facility</span>
+                <h2 id="loanFormTitle">Add loan</h2>
+                <p>Structured origination with automatic payable calculations.</p>
+              </div>
+              <button class="ghost" id="resetLoanForm" type="button">Reset</button>
+            </div>
+            <div class="stepper" aria-label="Loan progress">
+              <span class="active">Borrower</span>
+              <span>Terms</span>
+              <span>Review</span>
+            </div>
+            <form id="loanForm" class="form-grid">
+              <input type="hidden" id="loanId" />
+              <label>
+                Borrower
+                <select id="loanBorrower" required></select>
+              </label>
+              <label>
+                Payment status
+                <select id="paymentStatus" required>
+                  <option value="unpaid">Unpaid</option>
+                  <option value="paid">Paid</option>
+                  <option value="overdue">Overdue</option>
+                </select>
+              </label>
+              <label>
+                Loan amount
+                <input id="loanAmount" type="number" min="0" step="0.01" required placeholder="0.00" />
+              </label>
+              <label>
+                Interest fee
+                <input id="interestFee" type="number" min="0" step="0.01" value="0" required placeholder="0.00" />
+              </label>
+              <label>
+                Service fee
+                <input id="serviceFee" type="number" min="0" step="0.01" value="0" required placeholder="0.00" />
+              </label>
+              <label>
+                Amount paid
+                <input id="amountPaid" type="number" min="0" step="0.01" value="0" placeholder="0.00" />
+              </label>
+              <label>
+                Loan date
+                <input id="loanDate" type="date" required />
+              </label>
+              <label>
+                Due date
+                <input id="dueDate" type="date" required />
+              </label>
+              <label class="full">
+                Notes
+                <textarea id="loanNotes" rows="3" placeholder="Internal underwriting notes"></textarea>
+              </label>
+              <div class="calc-strip full">
+                <span>Total payable <strong id="computedPayable">PHP 0.00</strong></span>
+                <span>Outstanding <strong id="computedOutstanding">PHP 0.00</strong></span>
+              </div>
+              <button class="primary full" type="submit">Save loan</button>
+            </form>
+          </section>
+
+          <section class="panel table-panel">
+            <div class="panel-header">
+              <div>
+                <span class="eyebrow">Loan book</span>
+                <h2>Loans</h2>
+                <p>Search, sort, paginate, edit, and delete facilities.</p>
+              </div>
+            </div>
+            <div class="filters">
+              <input id="loanSearch" type="search" placeholder="Search borrower, status, notes" />
+              <select id="loanStatusFilter">
+                <option value="">All statuses</option>
+                <option value="paid">Paid</option>
+                <option value="unpaid">Unpaid</option>
+                <option value="overdue">Overdue</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><button class="sort-button" data-sort-table="loans" data-sort-key="borrower">Borrower</button></th>
+                    <th><button class="sort-button" data-sort-table="loans" data-sort-key="due_date">Due</button></th>
+                    <th><button class="sort-button" data-sort-table="loans" data-sort-key="payment_status">Status</button></th>
+                    <th class="num"><button class="sort-button" data-sort-table="loans" data-sort-key="total_payable">Payable</button></th>
+                    <th class="num"><button class="sort-button" data-sort-table="loans" data-sort-key="outstanding_balance">Outstanding</button></th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="loansBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="loansPagination"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="borrowersView">
+        <div class="split-grid">
+          <section class="panel form-panel">
+            <div class="panel-header">
+              <div>
+                <span class="eyebrow">Identity verification</span>
+                <h2 id="borrowerFormTitle">Add borrower</h2>
+                <p>Capture KYC details with a professional onboarding flow.</p>
+              </div>
+              <button class="ghost" id="resetBorrowerForm" type="button">Reset</button>
+            </div>
+            <div class="stepper" aria-label="Borrower onboarding progress">
+              <span class="active">Profile</span>
+              <span>Identity</span>
+              <span>Review</span>
+            </div>
+            <form id="borrowerForm" class="form-grid">
+              <input type="hidden" id="borrowerId" />
+              <label>
+                Full name
+                <input id="fullName" required placeholder="Borrower's legal name" />
+              </label>
+              <label>
+                Contact number
+                <input id="contactNumber" required placeholder="+63" />
+              </label>
+              <label class="full">
+                Address
+                <textarea id="address" rows="2" required placeholder="Residential or business address"></textarea>
+              </label>
+              <label>
+                ID type
+                <input id="idType" placeholder="Passport, Driver's License, UMID" />
+              </label>
+              <label>
+                ID number
+                <input id="idNumber" placeholder="Government ID number" />
+              </label>
+              <label>
+                Occupation
+                <input id="occupation" placeholder="Occupation or business" />
+              </label>
+              <label>
+                Emergency contact
+                <input id="emergencyContact" placeholder="Name and number" />
+              </label>
+              <label class="full">
+                ID image URL
+                <input id="idImageUrl" type="url" placeholder="https://..." />
+              </label>
+              <div class="upload-zone full">
+                <strong>Document upload placeholder</strong>
+                <span>Drag-and-drop area for ID scans, proof of billing, or signed documents.</span>
+              </div>
+              <button class="primary full" type="submit">Save borrower</button>
+            </form>
+          </section>
+
+          <section class="panel table-panel">
+            <div class="panel-header">
+              <div>
+                <span class="eyebrow">Borrower intelligence</span>
+                <h2>Borrowers</h2>
+                <p>Modern KYC profiles with verification indicators.</p>
+              </div>
+            </div>
+            <div class="borrower-overview" id="borrowerOverview"></div>
+            <div class="filters">
+              <input id="borrowerSearch" type="search" placeholder="Search borrower, phone, ID" />
+            </div>
+            <div class="borrower-card-grid" id="borrowerCards"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><button class="sort-button" data-sort-table="borrowers" data-sort-key="full_name">Name</button></th>
+                    <th>Contact</th>
+                    <th>ID</th>
+                    <th>Occupation</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="borrowersBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="borrowersPagination"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="reportsView">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <span class="eyebrow">Executive reporting</span>
+              <h2>Reports</h2>
+              <p>Filter portfolio performance and export board-ready records.</p>
+            </div>
+            <button class="primary" id="exportCsv" type="button">Export CSV</button>
+          </div>
+          <div class="report-filters">
+            <label>
+              From
+              <input id="reportFrom" type="date" />
+            </label>
+            <label>
+              To
+              <input id="reportTo" type="date" />
+            </label>
+            <label>
+              Borrower
+              <select id="reportBorrower"></select>
+            </label>
+            <label>
+              Status
+              <select id="reportStatus">
+                <option value="">All statuses</option>
+                <option value="paid">Paid</option>
+                <option value="unpaid">Unpaid</option>
+                <option value="overdue">Overdue</option>
+              </select>
+            </label>
+          </div>
+          <div class="summary-grid compact" id="reportCards"></div>
+          <div class="panel chart-panel embedded">
+            <div class="panel-header">
+              <div>
+                <h2>Financial trend</h2>
+                <p>Filtered principal, fee revenue, and outstanding exposure.</p>
+              </div>
+            </div>
+            <canvas id="reportChart" height="220" aria-label="Report analytics chart"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Borrower</th>
+                  <th>Loan date</th>
+                  <th>Due date</th>
+                  <th>Status</th>
+                  <th class="num">Principal</th>
+                  <th class="num">Interest</th>
+                  <th class="num">Service</th>
+                  <th class="num">Payable</th>
+                  <th class="num">Outstanding</th>
+                </tr>
+              </thead>
+              <tbody id="reportsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div class="modal-backdrop" id="confirmModal" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <h2 id="confirmTitle">Confirm action</h2>
+        <p id="confirmMessage">Are you sure?</p>
+        <div class="modal-actions">
+          <button class="ghost" id="confirmCancel" type="button">Cancel</button>
+          <button class="danger" id="confirmProceed" type="button">Delete</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
