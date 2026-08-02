@@ -1,64 +1,103 @@
-# Loan Management System
+# 💰 Loan Management System
 
-A public/internal-use web app for managing borrowers, loans, dashboard totals, and CSV reports with Supabase as the database backend. There is no sign up, login, or authentication flow.
+A web-based **Loan Management System** for managing borrowers, loans, dashboard analytics, and reports using **Supabase** as the backend database. Designed for **public or internal use**, the application does not include user authentication or account management.
 
-## Files
+---
 
-- `index.html` - App shell and screens.
-- `styles.css` - Responsive dashboard, forms, tables, and sidebar.
-- `config.js` - Browser-readable Supabase credentials for this local app.
-- `config.example.js` - Safe browser config template.
-- `app.js` - Supabase client setup, CRUD operations, calculations, filters, and CSV export.
-- `supabase-schema.sql` - Tables, relationships, generated totals, timestamps, indexes, and RLS notes.
-- `seed.sql` - Sample borrowers and loans.
-- `.env.example` - Supabase credential names.
-- `favicon.svg` - App favicon.
+## 📖 Overview
 
-## Supabase Setup
+This project provides a simple and efficient way to manage borrower information and loan records through an intuitive dashboard. It supports CRUD operations, real-time calculations, report generation, and CSV export while leveraging Supabase for data storage.
+
+---
+
+## ✨ Features
+
+* 📊 Dashboard with loan statistics and financial summaries
+* 👥 Borrower management (CRUD)
+* 💳 Loan management (CRUD)
+* 📅 Due date validation and loan status tracking
+* 🧮 Automatic loan and outstanding balance calculations
+* 🔍 Report filtering by borrower, payment status, and date range
+* 📄 CSV export for filtered reports
+* ☁️ Supabase database integration
+
+---
+
+## 🛠️ Technologies Used
+
+* 🌐 HTML5
+* 🎨 CSS3
+* ⚡ JavaScript
+* 🟢 Supabase
+
+---
+
+## 📂 Project Structure
+
+```text
+loan-management-system/
+│
+├── index.html
+├── styles.css
+├── app.js
+├── config.js
+├── config.example.js
+├── supabase-schema.sql
+├── seed.sql
+├── .env.example
+├── favicon.svg
+└── README.md
+```
+
+---
+
+## 🚀 Supabase Setup
 
 1. Create a Supabase project.
-2. Open the Supabase SQL editor.
+2. Open the **SQL Editor**.
 3. Run `supabase-schema.sql`.
-4. Run `seed.sql` if you want sample data.
-5. Copy your project URL and anon key from Project Settings > API.
+4. (Optional) Run `seed.sql` to insert sample data.
+5. Copy your **Project URL** and **Anon Key** from **Project Settings → API**.
 
-This app is intentionally public/internal-use. The SQL script disables RLS for development. If you prefer RLS enabled, uncomment the public anon policies in `supabase-schema.sql`.
+> **Note:** This project is intended for public or internal use. The provided SQL schema disables Row Level Security (RLS) for development. If preferred, you can enable RLS and configure the appropriate policies.
 
-## Configure the App
+---
 
-Because this is a static browser app, `.env` files are not read automatically. The browser reads `config.js`, which should define `window.__SUPABASE_CONFIG__`.
+## ⚙️ Configuration
 
-### Edit `config.js`
+Since this is a static web application, environment variables are loaded through `config.js`.
 
-Set these values:
+Update the following values:
 
-```js
+```javascript
 window.__SUPABASE_CONFIG__ = {
   SUPABASE_URL: "https://your-project-ref.supabase.co",
   SUPABASE_ANON_KEY: "your-public-anon-key"
 };
 ```
 
-Use `config.example.js` as a safe template for new environments.
+You can use `config.example.js` as a template.
 
-## Run Locally
+---
 
-Open `index.html` in a browser, or serve the folder with any static server:
+## ▶️ Running the Project
+
+Open `index.html` directly in your browser, or serve the project using a static server:
 
 ```bash
 npx serve .
 ```
 
-## Features
+---
 
-- Dashboard cards for total loans, active loans, paid loans, overdue loans, principal, interest fees, service fees, and outstanding balance.
-- Borrower KYC CRUD with contact, address, ID, occupation, emergency contact, and ID image URL fields.
-- Loan CRUD with borrower linking, status, notes, amount paid, due date validation, and calculated payable/outstanding values.
-- Reports with date range, borrower, and payment status filters.
-- CSV export for the filtered report.
+## 📝 Notes
 
-## Notes
+* 🧮 `total_payable` and `outstanding_balance` are generated columns in Supabase to ensure data consistency.
+* ⚡ The frontend performs the same calculations for instant previews before saving.
+* 🗑️ Deleting a borrower automatically removes all associated loan records through cascading relationships.
 
-- `total_payable` and `outstanding_balance` are generated columns in Supabase, so database values stay consistent.
-- The frontend also computes the same values immediately for form previews.
-- Deleting a borrower cascades to that borrower's loans and payments.
+---
+
+## 📄 License
+
+This project is intended for educational and internal-use purposes.
